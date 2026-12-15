@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Chandel Academy | Student Registration</title>
+<title>NEXVON ACADEMY | Student Registration</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -356,9 +356,9 @@ textarea{
 
 }
 
-</style>
+body{background:#08172b}.header h1{font-family:Poppins,sans-serif;font-size:clamp(28px,5vw,46px);letter-spacing:1px}.logo{padding:0;width:120px;height:120px;box-shadow:none}.form-container{background:#10233c;border:1px solid #ffffff25}.back{display:block;text-align:left;color:#f9db88;text-decoration:none;margin-bottom:20px}.submit-btn{background:linear-gradient(120deg,#f9db88,#d6a332);box-shadow:none}input,select,textarea{font-size:16px} .section-title{color:#f9db88} </style>
 
-</head>
+<link rel="icon" href="logo.jpeg"></head>
 
 
 <body>
@@ -366,21 +366,21 @@ textarea{
 
 <!-- ================= HEADER ================= -->
 
-<div class="header">
+<div class="header"><a class="back" href="index.html">← Back to homepage</a>
 
-    <img src="logo.jpeg" class="logo">
+    <img src="logo.jpeg" class="logo" alt="Nexvon Academy logo">
 
-    <h1>Chandel Academy</h1>
+    <h1>NEXVON ACADEMY</h1>
 
     <div class="tagline">
-        Learn • Improve • Achieve
+        ज्ञान से क्रांति!
     </div>
 
     <div class="line"></div>
 
     <p class="intro">
         🎓 Please fill in the details carefully to register
-        with <strong>Chandel Academy</strong>.
+        with <strong>NEXVON ACADEMY</strong>.
     </p>
 
 </div>
@@ -390,17 +390,17 @@ textarea{
 
 <div class="form-container">
 
-<form action="https://formsubmit.co/chandelacademygr.noida@gmail.com" method="POST">
+<form action="https://formsubmit.co/nexvonacademy@gmail.com" method="POST">
 
 <!-- FORM SETTINGS -->
 
-<input type="hidden" name="_captcha" value="false">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
 <input type="hidden" name="_template" value="table">
 
-<input type="hidden" name="_subject" value="New Student Registration - Chandel Academy">
+<input type="hidden" name="_subject" value="New Student Registration - NEXVON ACADEMY">
 
-<input type="hidden" name="_next" value="https://chandelacademy.github.io/chandelacademy/registration.html">
+
 
 
 <!-- ================= STUDENT INFORMATION ================= -->
@@ -718,11 +718,11 @@ textarea{
 
     <div class="section-title">
         <div class="section-icon">🎯</div>
-        Main Reason for Taking Academy
+        Reasons for Joining Nexvon Academy
     </div>
 
     <div class="section-subtitle">
-        Select the reason that best describes your requirement
+        Select all that apply
     </div>
 
     <div class="divider"></div>
@@ -736,10 +736,10 @@ textarea{
             <input
                 type="checkbox"
                 name="Main Reason"
-                value="Basic Concepts Improve">
+                value="Improve Basic Concepts">
 
             <span>
-                Basic Concepts Improve
+                Improve Basic Concepts
             </span>
 
         </label>
@@ -778,10 +778,10 @@ textarea{
             <input
                 type="checkbox"
                 name="Main Reason"
-                value="Marks Improve">
+                value="Improve Marks">
 
             <span>
-                Marks Improve
+                Improve Marks
             </span>
 
         </label>
@@ -844,7 +844,7 @@ textarea{
 
 <!-- ================= SUBMIT ================= -->
 
-<button type="submit" class="submit-btn">
+<label class="reason-option"><input type="checkbox" name="Parent or guardian consent" value="Confirmed" required><span>I am the parent/guardian or have their permission to submit these details for admission enquiries. The details will be sent to the academy through FormSubmit.</span></label><br><button type="submit" class="submit-btn">
     📝 Submit Registration
 </button>
 
@@ -858,12 +858,12 @@ textarea{
 
 <div class="footer">
 
-    © 2026 <strong>Chandel Academy</strong> |
+    © 2026 <strong>NEXVON ACADEMY</strong> |
     All Rights Reserved
 
 </div>
 
 
-</body>
+<script>const date=document.querySelector('[name="Registration Date"]'),dob=document.querySelector('[name="Date of Birth"]');const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');date.value=today;dob.max=today;</script></body>
 
 </html>
