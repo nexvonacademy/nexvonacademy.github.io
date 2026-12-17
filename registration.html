@@ -358,6 +358,14 @@ textarea{
 
 body{background:#08172b}.header h1{font-family:Poppins,sans-serif;font-size:clamp(28px,5vw,46px);letter-spacing:1px}.logo{padding:0;width:120px;height:120px;box-shadow:none}.form-container{background:#10233c;border:1px solid #ffffff25}.back{display:block;text-align:left;color:#f9db88;text-decoration:none;margin-bottom:20px}.submit-btn{background:linear-gradient(120deg,#f9db88,#d6a332);box-shadow:none}input,select,textarea{font-size:16px} .section-title{color:#f9db88} body{background:#f6f5f0;color:#14253e} .header h1{color:#0b2040;text-shadow:none}.tagline,.intro,.section-subtitle,label,.reason-option span,.footer{color:#14253e}.form-container{background:white;border:1px solid #e5e4df;box-shadow:0 16px 50px #14253e12}.section-title,.footer strong{color:#805a14}.divider{background:#e5e4df}input,select,textarea,.reason-option{background:#f8fafc;color:#14253e;border-color:#cbd5e1}select option{background:white;color:#14253e}input::placeholder,textarea::placeholder{color:#64748b}.reason-option:hover{background:#f8efd8}.submit-btn{background:#e5b84e;box-shadow:none}.logo{box-shadow:none}.back{display:inline-block;color:#0b2040;font-weight:700;margin-bottom:18px}.required{color:#986c19}body{background:radial-gradient(ellipse at top left,#352474,transparent 50%),linear-gradient(135deg,#080e29,#142b59);color:#f5f7ff}.header h1{color:#ffcf58}.tagline,.intro,.section-subtitle,label,.reason-option span,.footer{color:#e9efff}.form-container{background:#121e40;border:1px solid #ffffff30;box-shadow:0 20px 70px #0005}.section-title,.footer strong,.required,.back{color:#ffcf58}.section-icon{background:#5644a8}.divider{background:#ffffff25}input,select,textarea,.reason-option{background:#1c2c53;color:white;border-color:#52658f}select option{background:#1c2c53;color:white}input::placeholder,textarea::placeholder{color:#b8c6e5}.reason-option:hover{background:#283c69}.submit-btn{background:linear-gradient(120deg,#ffe28a,#ffb74d);color:#101936}.logo{box-shadow:0 0 35px #ad8cff55} .form-section{padding:20px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff04}@media(max-width:700px){.form-section{padding:12px}}  
 body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f24;color:#f7f8ff}.header h1{color:#f5cb74;letter-spacing:0}.form-container{background:#121d37;border:1px solid #ffffff28;border-radius:23px}.section-title,.footer strong,.required,.back{color:#f5cb74}.section-icon{background:#284260;color:#90deef}.form-section{background:#ffffff03;border-color:#ffffff19}.logo{border:2px solid #f5cb74;box-shadow:0 8px 35px #f5cb7420}.line{background:#f5cb74}.tagline{color:#e9efff}input,select,textarea,.reason-option{background:#192b45;border-color:#50627e}select option{background:#192b45;color:white}input:focus,select:focus,textarea:focus{border-color:#90deef;box-shadow:0 0 0 3px #90deef22}.reason-option input{flex:0 0 18px}.submit-btn{background:linear-gradient(115deg,#ffe19c,#edb94f);color:#141823}.submit-btn:hover{box-shadow:0 10px 30px #f5cb7430}input[type=date]{color-scheme:dark}@media(max-width:700px){.header h1{font-size:30px}}
+
+/* Submission feedback */
+#registrationStatus{margin:18px 0 0;padding:16px 18px;border-radius:12px;border:1px solid;font-size:15px;line-height:1.55;font-weight:600;overflow-wrap:anywhere}
+#registrationStatus[hidden]{display:none}
+#registrationStatus[data-state="pending"]{background:#162d49;color:#c3e7ff;border-color:#4d81b2}
+#registrationStatus[data-state="success"]{background:#103c2d;color:#baf7d3;border-color:#53cc83}
+#registrationStatus[data-state="error"]{background:#482231;color:#ffd0d6;border-color:#d76477}
+.submit-btn:disabled{opacity:.65;cursor:wait;transform:none;box-shadow:none}
 </style>
 
 <link rel="icon" href="logo.jpeg"></head>
@@ -392,7 +400,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
 <div class="form-container">
 
-<form action="https://formsubmit.co/nexvonacademy@gmail.com" method="POST">
+<form id="registrationForm" action="https://formsubmit.co/nexvonacademy@gmail.com" method="POST">
 
 <!-- FORM SETTINGS -->
 
@@ -852,6 +860,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 <label class="reason-option"><input type="checkbox" name="Parent or guardian consent" value="Confirmed" required><span>I am the parent/guardian or have their permission to submit these details for admission enquiries. The details will be sent to the academy through FormSubmit.</span></label><br><button type="submit" class="submit-btn">
     📝 Submit Registration
 </button>
+<div id="registrationStatus" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></div>
 
 
 </form>
@@ -869,6 +878,89 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 </div>
 
 
-<script>const date=document.querySelector('[name="Registration Date"]'),dob=document.querySelector('[name="Date of Birth"]');const now=new Date();const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');date.value=today;dob.max=today;</script></body>
+
+<script>
+(() => {
+  const form = document.getElementById('registrationForm');
+  const button = form.querySelector('button[type="submit"]');
+  const status = document.getElementById('registrationStatus');
+  const date = form.elements.namedItem('Registration Date');
+  const dob = form.elements.namedItem('Date of Birth');
+  const buttonLabel = button.textContent.trim();
+  const today = () => {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  };
+  function setDates() {
+    date.value = today();
+    dob.max = today();
+  }
+  setDates();
+
+  let busy = false;
+  function show(state, message) {
+    status.dataset.state = state;
+    status.textContent = message;
+    status.hidden = false;
+  }
+  form.addEventListener('invalid', e => {
+    const field = e.target;
+    if (field === form.elements.namedItem('Parent or guardian consent')) {
+      show('error', 'Please confirm parent or guardian permission before submitting.');
+    } else if (field.name === 'Mobile Number') {
+      show('error', 'Please enter a valid 10-digit parent or guardian mobile number.');
+    } else {
+      show('error', 'Please complete or correct the required field: ' + field.name + '. ' + field.validationMessage);
+    }
+  }, true);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy || !form.reportValidity()) return;
+    busy = true;
+    button.disabled = true;
+    button.textContent = 'Submitting...';
+    form.setAttribute('aria-busy', 'true');
+    show('pending', 'Submitting your registration. Please wait...');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const data = {};
+      for (const [name, value] of new FormData(form)) {
+        data[name] = Object.prototype.hasOwnProperty.call(data, name) ? data[name] + ', ' + value : value;
+      }
+      const response = await fetch('https://formsubmit.co/ajax/nexvonacademy@gmail.com', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+      const result = await response.json();
+      const message = typeof result.message === 'string' ? result.message : '';
+      const accepted = response.ok && (result.success === true || result.success === 'true');
+      if (/activat|verif|confirm.*email|email.*confirm/i.test(message)) {
+        show('error', 'Registration delivery is awaiting academy email verification. Please contact the academy before submitting again. Your details are still in the form.');
+      } else if (!accepted) {
+        show('error', 'Registration could not be confirmed. Your details have been kept. ' + (message || 'Please contact the academy or try again.'));
+      } else {
+        form.reset();
+        setDates();
+        show('success', '✓ Registration submitted successfully! Thank you for registering with Nexvon Academy.');
+      }
+      status.focus({preventScroll:true});
+      status.scrollIntoView({behavior:'smooth',block:'center'});
+    } catch (error) {
+      show('error', 'We could not confirm your registration. Your details have been kept. Please check your connection and contact the academy before retrying, as the first request may have reached the service.');
+      status.focus({preventScroll:true});
+      status.scrollIntoView({behavior:'smooth',block:'center'});
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      button.disabled = false;
+      button.textContent = buttonLabel;
+      form.removeAttribute('aria-busy');
+    }
+  });
+})();
+</script></body>
 
 </html>
