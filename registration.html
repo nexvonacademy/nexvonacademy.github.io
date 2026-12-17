@@ -399,6 +399,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 <!-- ================= FORM ================= -->
 
 <div class="form-container">
+<div id="registrationConfirmation" role="status" tabindex="-1" hidden style="padding:18px 20px;margin-bottom:24px;border:1px solid #53cc83;border-radius:12px;background:#103c2d;color:#baf7d3;font-weight:700">✓ Registration submitted successfully! Thank you for registering with Nexvon Academy.</div>
 
 <form id="registrationForm" action="https://formsubmit.co/nexvonacademy@gmail.com" method="POST">
 
@@ -407,6 +408,9 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
 <input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://nexvonacademy.github.io/registration.html?submitted=1">
+<input type="hidden" name="_url" value="https://nexvonacademy.github.io/registration.html">
+<input type="hidden" id="combinedReasons" name="Main Reason" value="">
 
 <input type="hidden" name="_subject" value="New Student Registration - NEXVON ACADEMY">
 
@@ -748,7 +752,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
             <input
                 type="checkbox"
-                name="Main Reason"
+                data-main-reason
                 value="Improve Basic Concepts">
 
             <span>
@@ -762,7 +766,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
             <input
                 type="checkbox"
-                name="Main Reason"
+                data-main-reason
                 value="School Exam Preparation">
 
             <span>
@@ -776,7 +780,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
             <input
                 type="checkbox"
-                name="Main Reason"
+                data-main-reason
                 value="Board Exam Preparation">
 
             <span>
@@ -790,7 +794,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
             <input
                 type="checkbox"
-                name="Main Reason"
+                data-main-reason
                 value="Improve Marks">
 
             <span>
@@ -804,7 +808,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
             <input
                 type="checkbox"
-                name="Main Reason"
+                data-main-reason
                 value="Homework / Regular Study">
 
             <span>
@@ -818,7 +822,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 
             <input
                 type="checkbox"
-                name="Main Reason"
+                data-main-reason
                 value="Competitive Preparation">
 
             <span>
@@ -884,82 +888,48 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
   const form = document.getElementById('registrationForm');
   const button = form.querySelector('button[type="submit"]');
   const status = document.getElementById('registrationStatus');
+  const confirmation = document.getElementById('registrationConfirmation');
   const date = form.elements.namedItem('Registration Date');
   const dob = form.elements.namedItem('Date of Birth');
-  const buttonLabel = button.textContent.trim();
+  const reasons = [...form.querySelectorAll('[data-main-reason]')];
+  const combinedReasons = document.getElementById('combinedReasons');
+  const label = button.textContent.trim();
+  let busy = false;
   const today = () => {
     const now = new Date();
     return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
   };
-  function setDates() {
-    date.value = today();
-    dob.max = today();
+  function dates(){ if(!date.value)date.value=today(); dob.max=today(); }
+  function show(state, message){status.dataset.state=state;status.textContent=message;status.hidden=false;}
+  function ready(){busy=false;button.disabled=false;button.textContent=label;form.removeAttribute('aria-busy');status.hidden=true;}
+  dates();
+  const pageUrl = new URL(window.location.href);
+  if(pageUrl.searchParams.get('submitted')==='1'){
+    form.reset();dates();
+    confirmation.hidden=false;
+    confirmation.focus({preventScroll:true});
+    confirmation.scrollIntoView({block:'center'});
+    pageUrl.searchParams.delete('submitted');
+    window.history.replaceState(null,'',pageUrl.href);
   }
-  setDates();
-
-  let busy = false;
-  function show(state, message) {
-    status.dataset.state = state;
-    status.textContent = message;
-    status.hidden = false;
-  }
-  form.addEventListener('invalid', e => {
-    const field = e.target;
-    if (field === form.elements.namedItem('Parent or guardian consent')) {
-      show('error', 'Please confirm parent or guardian permission before submitting.');
-    } else if (field.name === 'Mobile Number') {
-      show('error', 'Please enter a valid 10-digit parent or guardian mobile number.');
-    } else {
-      show('error', 'Please complete or correct the required field: ' + field.name + '. ' + field.validationMessage);
-    }
-  }, true);
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (busy || !form.reportValidity()) return;
-    busy = true;
-    button.disabled = true;
-    button.textContent = 'Submitting...';
-    form.setAttribute('aria-busy', 'true');
-    show('pending', 'Submitting your registration. Please wait...');
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
-    try {
-      const data = {};
-      for (const [name, value] of new FormData(form)) {
-        data[name] = Object.prototype.hasOwnProperty.call(data, name) ? data[name] + ', ' + value : value;
-      }
-      const response = await fetch('https://formsubmit.co/ajax/nexvonacademy@gmail.com', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify(data),
-        signal: controller.signal
-      });
-      const result = await response.json();
-      const message = typeof result.message === 'string' ? result.message : '';
-      const accepted = response.ok && (result.success === true || result.success === 'true');
-      if (/activat|verif|confirm.*email|email.*confirm/i.test(message)) {
-        show('error', 'Registration delivery is awaiting academy email verification. Please contact the academy before submitting again. Your details are still in the form.');
-      } else if (!accepted) {
-        show('error', 'Registration could not be confirmed. Your details have been kept. ' + (message || 'Please contact the academy or try again.'));
-      } else {
-        form.reset();
-        setDates();
-        show('success', '✓ Registration submitted successfully! Thank you for registering with Nexvon Academy.');
-      }
-      status.focus({preventScroll:true});
-      status.scrollIntoView({behavior:'smooth',block:'center'});
-    } catch (error) {
-      show('error', 'We could not confirm your registration. Your details have been kept. Please check your connection and contact the academy before retrying, as the first request may have reached the service.');
-      status.focus({preventScroll:true});
-      status.scrollIntoView({behavior:'smooth',block:'center'});
-    } finally {
-      clearTimeout(timer);
-      busy = false;
-      button.disabled = false;
-      button.textContent = buttonLabel;
-      form.removeAttribute('aria-busy');
-    }
+  form.addEventListener('invalid',e=>{
+    const f=e.target;
+    show('error', f.name==='Mobile Number'?'Please enter a valid 10-digit parent or guardian mobile number.':f.name==='Parent or guardian consent'?'Please confirm parent or guardian permission.':'Please complete or correct '+f.name+'. '+f.validationMessage);
+  },true);
+  form.addEventListener('submit',e=>{
+    if(busy){e.preventDefault();return;}
+    // Let the browser make the normal HTTPS POST. FormSubmit handles verification,
+    // spam checks and redirects to the confirmation URL only after accepting the form.
+    combinedReasons.value=reasons.filter(c=>c.checked).map(c=>c.value).join(', ');
+    busy=true;
+    confirmation.hidden=true;
+    button.disabled=true;
+    button.textContent='Submitting...';
+    form.setAttribute('aria-busy','true');
+    show('pending','Submitting your registration. Please complete any verification shown on the next page.');
   });
+  // Restore the button when returning from the provider using browser Back.
+  window.addEventListener('pageshow',ready);
 })();
 </script></body>
 
