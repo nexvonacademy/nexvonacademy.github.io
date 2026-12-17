@@ -366,6 +366,8 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
 #registrationStatus[data-state="success"]{background:#103c2d;color:#baf7d3;border-color:#53cc83}
 #registrationStatus[data-state="error"]{background:#482231;color:#ffd0d6;border-color:#d76477}
 .submit-btn:disabled{opacity:.65;cursor:wait;transform:none;box-shadow:none}
+#retryNative{margin-top:12px;width:100%;padding:13px;border:1px solid #d8b66a;background:transparent;color:#ffe3a0;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+#retryNative[hidden]{display:none}
 </style>
 
 <link rel="icon" href="logo.jpeg"></head>
@@ -865,6 +867,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
     📝 Submit Registration
 </button>
 <div id="registrationStatus" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></div>
+<button type="button" id="retryNative" hidden>Open FormSubmit verification in a new tab</button>
 
 
 </form>
@@ -888,6 +891,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
   const form = document.getElementById('registrationForm');
   const button = form.querySelector('button[type="submit"]');
   const status = document.getElementById('registrationStatus');
+  const retry = document.getElementById('retryNative');
   const confirmation = document.getElementById('registrationConfirmation');
   const date = form.elements.namedItem('Registration Date');
   const dob = form.elements.namedItem('Date of Birth');
@@ -895,13 +899,26 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
   const combinedReasons = document.getElementById('combinedReasons');
   const label = button.textContent.trim();
   let busy = false;
+  let uncertain = false;
   const today = () => {
     const now = new Date();
     return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
   };
   function dates(){ if(!date.value)date.value=today(); dob.max=today(); }
   function show(state, message){status.dataset.state=state;status.textContent=message;status.hidden=false;}
-  function ready(){busy=false;button.disabled=false;button.textContent=label;form.removeAttribute('aria-busy');status.hidden=true;}
+  function ready(){busy=false;button.disabled=false;button.textContent=label;form.removeAttribute('aria-busy');}
+  function collect(){combinedReasons.value=reasons.filter(c=>c.checked).map(c=>c.value).join(', ');}
+  function accepted(){
+    uncertain=false;
+    form.reset();
+    dates();
+    retry.hidden=true;
+    show('success','✓ Registration submitted successfully! Thank you for registering with Nexvon Academy.');
+    status.scrollIntoView({block:'center'});
+  }
+  function confirmRetry(){
+    return !uncertain || window.confirm('The previous request may already have reached the academy. Please check with the academy before sending again. Do you want to send another request?');
+  }
   dates();
   const pageUrl = new URL(window.location.href);
   if(pageUrl.searchParams.get('submitted')==='1'){
@@ -916,20 +933,63 @@ body{background:radial-gradient(ellipse at 10% 0%,#2b385d,transparent 55%),#090f
     const f=e.target;
     show('error', f.name==='Mobile Number'?'Please enter a valid 10-digit parent or guardian mobile number.':f.name==='Parent or guardian consent'?'Please confirm parent or guardian permission.':'Please complete or correct '+f.name+'. '+f.validationMessage);
   },true);
-  form.addEventListener('submit',e=>{
-    if(busy){e.preventDefault();return;}
-    // Let the browser make the normal HTTPS POST. FormSubmit handles verification,
-    // spam checks and redirects to the confirmation URL only after accepting the form.
-    combinedReasons.value=reasons.filter(c=>c.checked).map(c=>c.value).join(', ');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(busy || !confirmRetry())return;
+    collect();
     busy=true;
+    retry.hidden=true;
     confirmation.hidden=true;
     button.disabled=true;
     button.textContent='Submitting...';
     form.setAttribute('aria-busy','true');
-    show('pending','Submitting your registration. Please complete any verification shown on the next page.');
+    show('pending','Sending registration securely. Please wait up to 18 seconds.');
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),18000);
+    try{
+      const body=new URLSearchParams(new FormData(form));
+      const response=await fetch('https://formsubmit.co/ajax/nexvonacademy@gmail.com',{
+        method:'POST',
+        headers:{Accept:'application/json'},
+        body,
+        signal:controller.signal,
+        credentials:'omit',
+        cache:'no-store'
+      });
+      const data=await response.json();
+      const message=String(data.message||'');
+      if(/activat|confirm your (email|form)|verif|captcha/i.test(message)){
+        uncertain=true;
+        retry.hidden=false;
+        show('error','FormSubmit requires verification or activation. The academy should check its Gmail inbox and Spam folder. Your form details are still here.');
+      }else if(response.ok && (data.success===true || data.success==='true')){
+        accepted();
+      }else{
+        uncertain=true;
+        retry.hidden=false;
+        show('error','FormSubmit did not confirm acceptance. Your details are still here. Check with the academy before sending again, or use the verification option below.');
+      }
+    }catch(error){
+      uncertain=true;
+      retry.hidden=false;
+      show('error','FormSubmit did not respond in time or could not be reached. Your details are still here. No successful registration has been confirmed. Please check with the academy before trying again.');
+    }finally{
+      clearTimeout(timer);
+      ready();
+    }
   });
-  // Restore the button when returning from the provider using browser Back.
-  window.addEventListener('pageshow',ready);
+  retry.addEventListener('click',()=>{
+    if(busy || !form.reportValidity() || !confirmRetry())return;
+    collect();
+    const previous=form.target;
+    form.target='_blank';
+    try{
+      HTMLFormElement.prototype.submit.call(form);
+      uncertain=true;
+      show('pending','Complete verification in the new tab. This page retains your entered details until the provider confirms submission.');
+    }finally{form.target=previous;}
+  });
+  window.addEventListener('pageshow',()=>{if(!busy)ready();});
 })();
 </script></body>
 
